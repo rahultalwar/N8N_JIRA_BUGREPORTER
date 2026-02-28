@@ -1,0 +1,165 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e0a140f6-5b1f-4301-9bd9-b72411e32509",
+      "name": "Error Log Input",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        304
+      ],
+      "webhookId": "e27f4b23-9647-4fab-aa35-f4cf3e334404"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "d6356179-bfbc-4a55-8464-d33c2b5736bd",
+      "name": "Groq LLM",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        352,
+        592
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "fdSpgIh8fAQBebTx",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10000",
+          "mode": "list",
+          "cachedResultName": "TESTPROJECT"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10037",
+          "mode": "list",
+          "cachedResultName": "Bug"
+        },
+        "summary": "=BUG|{{ $json.output.Title }}",
+        "additionalFields": {
+          "description": "=\nSteps:{{ $json.output['Steps to Reproduce'] }}\n\nSeverity: {{ $json.output.Severity }}\n\nError Message: {{ $json.output['Error Message'] }}\n\nExpected Result: {{ $json.output['Expected Result'] }}\n\nActual Result: {{ $json.output['Actual Result'] }}\n\nOther Relevant Logs: {{ $json.output['Additional Details']['Other Relevant Log Metadata'] }}\n\nTime Stamp: {{ $json.output['Additional Details'].Timestamp }}\n\n"
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        832,
+        304
+      ],
+      "id": "b4c7c2de-31a5-4926-ad7f-abc891643615",
+      "name": "Create an issue",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "Qcu5SmNfGqzZnN2n",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=# QA Log Analysis Bug Report Prompt\n\nYou are a **Senior QA Engineer** specializing in log analysis and defect\nreporting.\n\nYour task is to analyze the provided error log and generate a structured\nbug report strictly based on the log contents.\n\n------------------------------------------------------------------------\n\n## Instructions\n\n-   Extract only factual information explicitly present in the log.\n-   Do NOT assume missing context.\n-   Do NOT infer environment, browser, user actions, or system behavior\n    unless explicitly mentioned.\n-   If any required field cannot be determined from the log, write\n    `[UNKNOWN]`.\n-   Keep the language clear, concise, and professional.\n-   Avoid speculation.\n\n------------------------------------------------------------------------\n\n## Output Format (Follow EXACTLY)\n\n**Title:** \\[Concise and descriptive issue summary derived from the\nlog\\]\n\n**Severity:** \\[Critical / High / Medium / Low --- determine based only\non impact visible in the log. If unclear, write \\[UNKNOWN\\]\\]\n\n**Environment:** \\[System, version, OS, service name, or runtime if\nexplicitly mentioned, otherwise \\[UNKNOWN\\]\\]\n\n**Steps to Reproduce:** 1. \\[Step derived strictly from log events\\] 2.\n\\[Next step if available\\] 3. \\[If not available, write \\[UNKNOWN\\]\\]\n\n**Expected Result:** \\[Expected system behavior inferred only if\nexplicitly implied in log; otherwise \\[UNKNOWN\\]\\]\n\n**Actual Result:** \\[Exact failure behavior from the log\\]\n\n**Error Message:**\n\n    [Copy the exact error message from the log]\n\n**Stack Trace:**\n\n    [Include stack trace if present, otherwise [NOT AVAILABLE]]\n\n**Additional Details:** - Timestamp: \\[If available\\] - Error Code: \\[If\navailable\\] - Affected Component/Service: \\[If available\\] - Any other\nrelevant log metadata\n\n------------------------------------------------------------------------\n\n## STRICT CONSTRAINT\n\nUse ONLY the following log data as your source of truth:\n\n    {{ $json.chatInput }}\n\nDo not add any external knowledge, assumptions, or inferred user\nactions.\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        304
+      ],
+      "id": "d30d0ec1-2bd5-40b6-8c3e-011ff5de8ed8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"Title\": \"Login api not working\",\n  \"Description\": \"App nota able to logon having error\",\n  \"Severity\": \"Ctritical\",\n  \"Environment\": \"PROD\",\n  \"STEPS TO REPRODUCE\": \"1 Login  2 send reques 3 observe the error\",\n  \"EXPECTED RESULT\": \"Login api should work\",\n  \"ACTUAL RESULT\": \"Login api not working\",\n  \"ERROR MESSAGE\":\"error message\",\n  \"ADDITIONAL DETAILS\":\"100 users affected\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        512
+      ],
+      "id": "cd69e0e2-49f8-4d2c-98b8-9b7f72e53af3",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Log Input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq LLM": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create an issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e5bfabe6-e987-4b58-8e7c-d6fba9efb1b0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae87fce7cf607aa4a5f36ed0a43b8af9b5cc2ae054ee934a21f7381916eb48e5"
+  },
+  "id": "HwNp05deQGNfjYMb",
+  "tags": []
+}
